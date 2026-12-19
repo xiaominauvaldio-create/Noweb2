@@ -195,7 +195,6 @@ jobs:
                           progress.visibility = View.GONE
                           url?.let { if (!urlBar.hasFocus()) urlBar.setText(it) }
                       }
-
                       override fun shouldOverrideUrlLoading(
                           view: WebView?,
                           request: WebResourceRequest?
@@ -442,4 +441,92 @@ jobs:
                   <WebView
                       android:id="@+id/webView"
                       android:layout_width="match_parent"
-                      android:layout
+                      android:layout_height="0dp"
+                      android:layout_weight="1" />
+
+                  <!-- Navigation bar -->
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:background="@color/noweb_bar"
+                      android:orientation="horizontal">
+
+                      <Button android:id="@+id/btnBack" style="?android:attr/borderlessButtonStyle"
+                          android:layout_width="0dp" android:layout_height="48dp"
+                          android:layout_weight="1" android:text="◀" />
+                      <Button android:id="@+id/btnForward" style="?android:attr/borderlessButtonStyle"
+                          android:layout_width="0dp" android:layout_height="48dp"
+                          android:layout_weight="1" android:text="▶" />
+                      <Button android:id="@+id/btnRefresh" style="?android:attr/borderlessButtonStyle"
+                          android:layout_width="0dp" android:layout_height="48dp"
+                          android:layout_weight="1" android:text="⟳" />
+                      <Button android:id="@+id/btnHome" style="?android:attr/borderlessButtonStyle"
+                          android:layout_width="0dp" android:layout_height="48dp"
+                          android:layout_weight="1" android:text="⌂" />
+                      <Button android:id="@+id/btnMenu" style="?android:attr/borderlessButtonStyle"
+                          android:layout_width="0dp" android:layout_height="48dp"
+                          android:layout_weight="1" android:text="⋮" />
+                  </LinearLayout>
+              </LinearLayout>
+
+              <!-- Container buat video fullscreen -->
+              <FrameLayout
+                  android:id="@+id/fullscreenContainer"
+                  android:layout_width="match_parent"
+                  android:layout_height="match_parent"
+                  android:background="#000000"
+                  android:visibility="gone" />
+          </FrameLayout>
+          NOWEB_EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/colors.xml <<'NOWEB_EOF'
+          <resources>
+              <color name="noweb_primary">#6C5CE7</color>
+              <color name="noweb_bar">#F1F2F6</color>
+              <color name="noweb_text">#2D3436</color>
+          </resources>
+          NOWEB_EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/strings.xml <<'NOWEB_EOF'
+          <resources>
+              <string name="app_name">Noweb</string>
+          </resources>
+          NOWEB_EOF
+          mkdir -p app/src/main/res/values
+          cat > app/src/main/res/values/themes.xml <<'NOWEB_EOF'
+          <resources>
+              <style name="Theme.Noweb" parent="Theme.MaterialComponents.Light.NoActionBar">
+                  <item name="colorPrimary">@color/noweb_primary</item>
+                  <item name="android:statusBarColor">@color/noweb_bar</item>
+                  <item name="android:windowLightStatusBar">true</item>
+              </style>
+          </resources>
+          NOWEB_EOF
+          cat > build.gradle.kts <<'NOWEB_EOF'
+          plugins {
+              id("com.android.application") version "8.5.2" apply false
+              id("org.jetbrains.kotlin.android") version "1.9.24" apply false
+          }
+          NOWEB_EOF
+          cat > gradle.properties <<'NOWEB_EOF'
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          android.useAndroidX=true
+          kotlin.code.style=official
+          NOWEB_EOF
+          cat > settings.gradle.kts <<'NOWEB_EOF'
+          pluginManagement {
+              repositories { google(); mavenCentral(); gradlePluginPortal() }
+          }
+          dependencyResolutionManagement {
+              repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+              repositories { google(); mavenCentral() }
+          }
+          rootProject.name = "Noweb"
+          include(":app")
+          NOWEB_EOF
+      - name: Build APK
+        run: gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Noweb-APK
+          path: app/build/outputs/apk/debug/*.apk
